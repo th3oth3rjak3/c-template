@@ -1,8 +1,28 @@
-/* tests/test_sample.c */
+#include "test_support.h"
+
+#include <stdlib.h>
+
 #include "sample.h"
 #include "utest.h"
 
-UTEST_MAIN()
+UTEST_STATE();
+
+int main(int argc, const char *const argv[]) {
+    test_leak_check_begin();
+
+    int test_status = utest_main(argc, argv);
+
+    return test_leak_check_finish(test_status);
+}
+
+UTEST(clamp_value, leak_detection) {
+    char *thing = malloc(10);
+
+    EXPECT_NE(thing, NULL);
+
+    // Comment out free to check for leaks.
+    free(thing);
+}
 
 UTEST(clamp_value, inside_range) {
     EXPECT_EQ(clamp_value(5, 0, 10), 5);
