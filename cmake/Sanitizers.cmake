@@ -22,6 +22,10 @@ function(project_enable_sanitizers target)
                 "$<$<CONFIG:Debug>:/fsanitize=address>"
             )
 
+      set_property(TARGET ${target} PROPERTY
+          MSVC_RUNTIME_LIBRARY "MultiThreadedDLL"
+      )
+
       message(STATUS
                 "AddressSanitizer enabled for ${target} (Debug)"
             )
