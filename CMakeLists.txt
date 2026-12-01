@@ -57,6 +57,14 @@ setup_c_standards()
 add_core_library()
 add_app_executable()
 
+# Build and run the application using the generator-resolved executable path.
+add_custom_target(run
+    COMMAND $<TARGET_FILE:${PROJECT_NAME}>
+    DEPENDS ${PROJECT_NAME}
+    WORKING_DIRECTORY $<TARGET_FILE_DIR:${PROJECT_NAME}>
+    USES_TERMINAL
+)
+
 # Default tests ON for top-level builds, OFF when included as a subproject.
 # Kept in directory scope rather than a function so ctest registers targets properly.
 set(_default_build_tests OFF)
