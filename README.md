@@ -47,6 +47,7 @@ just test            # Run Debug tests
 just check           # Configure, build, and test Debug
 just run             # Build and run Debug
 just run-release     # Build and run Release
+just clean           # Clean the build directory
 ```
 
 Arguments can be passed to the executable:

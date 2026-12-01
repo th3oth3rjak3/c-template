@@ -63,6 +63,7 @@ project_enable_sanitizers(${PROJECT_NAME})
 # Tests.
 if(BUILD_TESTING)
   add_executable(${PROJECT_NAME}_tests
+        tests/test_main.c
         tests/math_utils_test.c
     )
 
@@ -78,7 +79,7 @@ if(BUILD_TESTING)
   project_enable_sanitizers(${PROJECT_NAME}_tests)
 
   add_test(
-        NAME math_utils
+        NAME unit_tests
         COMMAND ${PROJECT_NAME}_tests
     )
 endif()

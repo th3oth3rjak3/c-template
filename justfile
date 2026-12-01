@@ -29,8 +29,8 @@ release: configure-release
     cmake --build --preset release
 
 # Run Debug tests.
-test: configure-debug
-    ctest --preset build
+test *args: build
+    ctest --preset build {{args}}
 
 # Configure, build, and test Debug.
 check:
@@ -58,3 +58,7 @@ run-release *args: configure-release
 run-release *args: configure-release
     cmake --build --preset release
     ./build/release/my_project.exe {{args}}
+
+# Remove all build artifacts.
+clean:
+    cmake -E rm -rf build
