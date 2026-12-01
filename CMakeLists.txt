@@ -57,20 +57,14 @@ setup_c_standards()
 add_core_library()
 add_app_executable()
 
-# Build and run the application using the generator-resolved executable path.
-add_custom_target(run
-    COMMAND $<TARGET_FILE:${PROJECT_NAME}>
-    DEPENDS ${PROJECT_NAME}
-    WORKING_DIRECTORY $<TARGET_FILE_DIR:${PROJECT_NAME}>
-    USES_TERMINAL
-)
-
 # Default tests ON for top-level builds, OFF when included as a subproject.
 # Kept in directory scope rather than a function so ctest registers targets properly.
 set(_default_build_tests OFF)
+
 if(CMAKE_PROJECT_NAME STREQUAL PROJECT_NAME)
     set(_default_build_tests ON)
 endif()
+
 option(C_TEMPLATE_BUILD_TESTS "Build unit tests" ${_default_build_tests})
 
 if(C_TEMPLATE_BUILD_TESTS AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/CMakeLists.txt")
