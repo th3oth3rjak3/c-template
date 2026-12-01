@@ -10,6 +10,7 @@
             "name": "build",
             "displayName": "Debug",
             "description": "Configure a Debug build with sanitizers enabled",
+            "generator": "Ninja",
             "binaryDir": "${sourceDir}/build/debug",
             "cacheVariables": {
                 "CMAKE_BUILD_TYPE": "Debug",
@@ -21,6 +22,7 @@
             "name": "release",
             "displayName": "Release",
             "description": "Configure an optimized Release build",
+            "generator": "Ninja",
             "binaryDir": "${sourceDir}/build/release",
             "cacheVariables": {
                 "CMAKE_BUILD_TYPE": "Release",
