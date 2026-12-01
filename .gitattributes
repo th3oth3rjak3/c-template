@@ -1,0 +1,4 @@
+
+# Treat vendored dependencies as third-party code.
+third_party/** linguist-vendored
+

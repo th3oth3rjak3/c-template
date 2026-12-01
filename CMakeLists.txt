@@ -1,0 +1,125 @@
+
+cmake_minimum_required(VERSION 3.28)
+
+project(my_project
+    VERSION 1.0.0
+    LANGUAGES C
+)
+
+# Require strict C17.
+set(CMAKE_C_STANDARD 17)
+set(CMAKE_C_STANDARD_REQUIRED ON)
+set(CMAKE_C_EXTENSIONS OFF)
+
+# Generate compile_commands.json for clangd.
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+
+# Build options.
+option(ENABLE_PIC "Enable position-independent code for the static library" OFF)
+option(ENABLE_SANITIZERS "Enable supported sanitizers in Debug builds" ON)
+
+include(CTest)
+include(GNUInstallDirs)
+include(CMakePackageConfigHelpers)
+
+# Project-specific CMake modules.
+include("${CMAKE_CURRENT_SOURCE_DIR}/cmake/CompilerWarnings.cmake")
+include("${CMAKE_CURRENT_SOURCE_DIR}/cmake/Sanitizers.cmake")
+
+# Static library.
+add_library(${PROJECT_NAME}_lib STATIC
+    src/lib/math_utils.c
+)
+
+target_include_directories(${PROJECT_NAME}_lib
+    PUBLIC
+        "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>"
+        "$<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>"
+    PRIVATE
+        "${CMAKE_CURRENT_SOURCE_DIR}/src"
+)
+
+project_enable_warnings(${PROJECT_NAME}_lib)
+project_enable_sanitizers(${PROJECT_NAME}_lib)
+
+if(ENABLE_PIC)
+  set_target_properties(${PROJECT_NAME}_lib PROPERTIES
+        POSITION_INDEPENDENT_CODE ON
+    )
+endif()
+
+# Executable.
+add_executable(${PROJECT_NAME}
+    src/main.c
+)
+
+target_link_libraries(${PROJECT_NAME} PRIVATE
+    ${PROJECT_NAME}_lib
+)
+
+project_enable_warnings(${PROJECT_NAME})
+project_enable_sanitizers(${PROJECT_NAME})
+
+# Tests.
+if(BUILD_TESTING)
+  add_executable(${PROJECT_NAME}_tests
+        tests/math_utils_test.c
+    )
+
+  target_include_directories(${PROJECT_NAME}_tests SYSTEM PRIVATE
+        "${CMAKE_CURRENT_SOURCE_DIR}/third_party/utest"
+    )
+
+  target_link_libraries(${PROJECT_NAME}_tests PRIVATE
+        ${PROJECT_NAME}_lib
+    )
+
+  project_enable_warnings(${PROJECT_NAME}_tests)
+  project_enable_sanitizers(${PROJECT_NAME}_tests)
+
+  add_test(
+        NAME math_utils
+        COMMAND ${PROJECT_NAME}_tests
+    )
+endif()
+
+# Package configuration.
+configure_package_config_file(
+    "${CMAKE_CURRENT_SOURCE_DIR}/cmake/ProjectConfig.cmake.in"
+    "${CMAKE_CURRENT_BINARY_DIR}/${PROJECT_NAME}Config.cmake"
+    INSTALL_DESTINATION "${CMAKE_INSTALL_LIBDIR}/cmake/${PROJECT_NAME}"
+)
+
+
+# Installation.
+install(
+    TARGETS ${PROJECT_NAME}
+    RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}"
+)
+
+install(
+    TARGETS ${PROJECT_NAME}_lib
+    EXPORT ${PROJECT_NAME}Targets
+    ARCHIVE DESTINATION "${CMAKE_INSTALL_LIBDIR}"
+    INCLUDES DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}"
+)
+
+# Public headers.
+install(
+    DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/include/"
+    DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}"
+)
+
+# Export library targets.
+install(
+    EXPORT ${PROJECT_NAME}Targets
+    FILE ${PROJECT_NAME}Targets.cmake
+    NAMESPACE ${PROJECT_NAME}::
+    DESTINATION "${CMAKE_INSTALL_LIBDIR}/cmake/${PROJECT_NAME}"
+)
+
+# Install package configuration.
+install(
+    FILES "${CMAKE_CURRENT_BINARY_DIR}/${PROJECT_NAME}Config.cmake"
+    DESTINATION "${CMAKE_INSTALL_LIBDIR}/cmake/${PROJECT_NAME}"
+)

@@ -11,6 +11,9 @@ CTestTestfile.cmake
 Makefile
 install_manifest.txt
 
+# Local CMake user presets
+CMakeUserPresets.json
+
 # Compiled objects, libraries, and binaries
 *.o
 *.obj
